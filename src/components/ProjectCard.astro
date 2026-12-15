@@ -1,0 +1,102 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+}
+const { entry } = Astro.props;
+const { title, description, category, year, tags, accent } = entry.data;
+const label = category === 'miniapp' ? '小程序' : '财务分析';
+const href = `/works/${entry.id}`;
+---
+
+<article class="card">
+  <a class="cover" href={href} style={`--card-accent:${accent}`} aria-label={`查看 ${title}`}>
+    {category === 'miniapp' ? (
+      <svg viewBox="0 0 400 220" role="img" aria-label="小程序示意图形" preserveAspectRatio="xMidYMid meet">
+        <rect x="163" y="24" width="74" height="150" rx="12" fill="none" stroke="currentColor" stroke-width="2" opacity="0.55"/>
+        <line x1="178" y1="40" x2="222" y2="40" stroke="currentColor" stroke-width="2" opacity="0.35"/>
+        <rect x="176" y="58" width="48" height="30" rx="4" fill="currentColor" opacity="0.28"/>
+        <rect x="176" y="98" width="48" height="10" rx="3" fill="currentColor" opacity="0.18"/>
+        <rect x="176" y="116" width="34" height="10" rx="3" fill="currentColor" opacity="0.18"/>
+        <rect x="176" y="140" width="48" height="20" rx="6" fill="currentColor" opacity="0.45"/>
+        <circle cx="286" cy="62" r="9" fill="currentColor" opacity="0.6"/>
+        <circle cx="310" cy="62" r="9" fill="currentColor" opacity="0.3"/>
+        <circle cx="334" cy="62" r="9" fill="currentColor" opacity="0.15"/>
+      </svg>
+    ) : (
+      <svg viewBox="0 0 400 220" role="img" aria-label="数据分析示意图形" preserveAspectRatio="xMidYMid meet">
+        <line x1="112" y1="164" x2="300" y2="164" stroke="currentColor" stroke-width="2" opacity="0.4"/>
+        <line x1="112" y1="164" x2="112" y2="50" stroke="currentColor" stroke-width="2" opacity="0.4"/>
+        <rect x="134" y="118" width="22" height="46" rx="3" fill="currentColor" opacity="0.22"/>
+        <rect x="170" y="94" width="22" height="70" rx="3" fill="currentColor" opacity="0.34"/>
+        <rect x="206" y="108" width="22" height="56" rx="3" fill="currentColor" opacity="0.26"/>
+        <rect x="242" y="70" width="22" height="94" rx="3" fill="currentColor" opacity="0.5"/>
+        <rect x="278" y="86" width="22" height="78" rx="3" fill="currentColor" opacity="0.4"/>
+        <polyline points="145,112 181,84 217,98 253,60 289,74" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="253" cy="60" r="4" fill="currentColor"/>
+      </svg>
+    )}
+    <span class="cover-label">{label}</span>
+  </a>
+  <div class="card-body">
+    <div class="card-meta">
+      <span class="eyebrow">{label}</span>
+      {year && <span class="year">{year}</span>}
+    </div>
+    <h3><a href={href}>{title}</a></h3>
+    <p class="desc">{description}</p>
+    <div class="tags">
+      {tags.map((tag) => <span class="tag">{tag}</span>)}
+    </div>
+  </div>
+</article>
+
+<style>
+  .card {
+    background: var(--card-bg, #fffdf9);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform .2s ease, border-color .2s ease;
+  }
+  .card:hover { transform: translateY(-3px); border-color: var(--card-accent); }
+
+  .cover {
+    position: relative;
+    display: block;
+    aspect-ratio: 20 / 11;
+    background: color-mix(in srgb, var(--card-accent) 7%, var(--card-bg, #fffdf9));
+    color: var(--card-accent);
+    border-bottom: 1px solid var(--line);
+  }
+  .cover svg { width: 100%; height: 100%; display: block; }
+  .cover-label {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    opacity: .75;
+  }
+
+  .card-body { padding: 22px 22px 24px; display: flex; flex-direction: column; flex: 1; }
+  .card-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .year { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  h3 { font-size: 1.12rem; margin-bottom: 8px; }
+  h3 a:hover { color: var(--accent); }
+  .desc { color: var(--muted); font-size: 14px; line-height: 1.7; flex: 1; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+  .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 9px;
+  }
+</style>

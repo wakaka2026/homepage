@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+
+const works = (await getCollection('projects'))
+  .filter((p) => p.data.category === 'finance')
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title="财务分析程序 · 个人作品集">
+  <section class="section wrap">
+    <p class="eyebrow">02 / 作品</p>
+    <h1>财务分析程序</h1>
+    <p class="intro">把数据、规则与计算写成程序：报表处理、指标计算、可视化看板。让分析过程更清楚，也更省时间。</p>
+
+    <div class="section-head" style="margin-top:56px">
+      <h2>全部程序 <span class="count">{works.length}</span></h2>
+    </div>
+    <div class="grid">
+      {works.map((entry) => <ProjectCard entry={entry} />)}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  h1 { margin: 14px 0 18px; }
+  .intro { color: var(--muted); max-width: 680px; }
+  .count { font-family: var(--mono); font-size: .8em; color: var(--muted); font-weight: 400; }
+</style>

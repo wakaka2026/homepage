@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title="关于 · 个人作品集">
+  <section class="section wrap">
+    <p class="eyebrow">关于我</p>
+    <h1>你好，我是{site.name}。</h1>
+    <div class="about-grid">
+      <div class="prose">
+        <p>{site.intro}</p>
+        <p>这个网站是我慢慢积累作品的地方。每做完一个东西，我会把背景、思路和结果写下来，既方便别人了解，也方便自己回头看。</p>
+        <p>如果你有小程序、网站或者数据分析方面的想法，欢迎联系我聊聊。</p>
+        <div class="contact">
+          <a class="btn" href={`mailto:${site.email}`}>发邮件给我</a>
+          {site.github && <a class="btn btn-ghost" href={site.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
+        </div>
+      </div>
+      <aside class="facts">
+        <div><span class="k">邮箱</span><span class="v">{site.email}</span></div>
+        {site.wechat && <div><span class="k">微信</span><span class="v">{site.wechat}</span></div>}
+        <div><span class="k">在做</span><span class="v">网站 / 小程序 / 财务分析工具</span></div>
+        <div><span class="k">这里</span><span class="v">持续更新中</span></div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  h1 { margin: 14px 0 40px; }
+  .about-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(240px, .8fr); gap: 64px; }
+  .contact { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
+  .facts { border-top: 1px solid var(--line); }
+  .facts div { display: flex; flex-direction: column; gap: 4px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .k { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+  .v { font-size: 14px; }
+  @media (max-width: 760px) { .about-grid { grid-template-columns: 1fr; gap: 40px; } }
+</style>

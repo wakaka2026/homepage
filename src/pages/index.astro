@@ -1,0 +1,126 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import LikeCard from '../components/LikeCard.astro';
+import { site } from '../data/site';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const likes = (await getCollection('likes')).sort((a, b) => a.data.order - b.data.order);
+const featured = projects.filter((p) => p.data.featured).slice(0, 3);
+const featuredWorks = featured.length ? featured : projects.slice(0, 3);
+const miniCount = projects.filter((p) => p.data.category === 'miniapp').length;
+const financeCount = projects.filter((p) => p.data.category === 'finance').length;
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">个人作品集 · {site.role}</p>
+      <h1>把想法，<br />做成能用的东西。</h1>
+      <p class="lead">{site.intro}</p>
+      <div class="hero-actions">
+        <a class="btn" href="/miniapps">看小程序作品</a>
+        <a class="btn btn-ghost" href="/finance">看财务分析</a>
+      </div>
+      <div class="counts">
+        <div><strong>{miniCount}</strong><span>小程序作品</span></div>
+        <div><strong>{financeCount}</strong><span>财务分析程序</span></div>
+        <div><strong>{likes.length}</strong><span>喜欢的东西</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="paths">
+    <div class="section-head">
+      <h2>我在做什么</h2>
+      <a href="/about" class="more">更多关于我 →</a>
+    </div>
+    <div class="grid">
+      <a class="path" href="/miniapps">
+        <span class="path-num">01</span>
+        <h3>小程序与网站</h3>
+        <p>从需求到上线，把小工具做成别人真的能用的东西。</p>
+        <span class="path-more">查看作品 →</span>
+      </a>
+      <a class="path" href="/finance">
+        <span class="path-num">02</span>
+        <h3>财务分析程序</h3>
+        <p>把数据、规则和计算写成程序，让分析更清楚也更省时间。</p>
+        <span class="path-more">查看作品 →</span>
+      </a>
+      <a class="path" href="/likes">
+        <span class="path-num">03</span>
+        <h3>喜欢的东西</h3>
+        <p>工作之外，一些让我觉得有意思的收藏和念头。</p>
+        <span class="path-more">去看看 →</span>
+      </a>
+    </div>
+  </section>
+
+  {featuredWorks.length > 0 && (
+    <section class="section wrap">
+      <div class="section-head">
+        <h2>精选作品</h2>
+        <a href="/miniapps" class="more">全部作品 →</a>
+      </div>
+      <div class="grid">
+        {featuredWorks.map((entry) => <ProjectCard entry={entry} />)}
+      </div>
+    </section>
+  )}
+
+  {likes.length > 0 && (
+    <section class="section wrap">
+      <div class="section-head">
+        <h2>最近喜欢</h2>
+        <a href="/likes" class="more">全部 →</a>
+      </div>
+      <div class="grid">
+        {likes.slice(0, 3).map((entry) => <LikeCard entry={entry} />)}
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .hero { padding: 96px 0 72px; }
+  .hero h1 { margin: 18px 0 22px; }
+  .lead { font-size: 17px; color: var(--muted); max-width: 620px; }
+  .hero-actions { display: flex; gap: 12px; margin-top: 34px; flex-wrap: wrap; }
+  .counts {
+    display: flex;
+    gap: 48px;
+    margin-top: 64px;
+    padding-top: 26px;
+    border-top: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .counts div { display: flex; flex-direction: column; }
+  .counts strong { font-family: var(--serif); font-size: 2rem; line-height: 1.2; }
+  .counts span { font-size: 13px; color: var(--muted); }
+
+  .more { font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .more:hover { color: var(--accent); }
+
+  .path {
+    display: block;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 28px 24px 24px;
+    background: #fffdf9;
+    transition: border-color .2s ease, transform .2s ease;
+  }
+  .path:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .path-num { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .path h3 { margin: 14px 0 10px; font-size: 1.3rem; }
+  .path p { color: var(--muted); font-size: 14px; min-height: 3.2em; }
+  .path-more { display: inline-block; margin-top: 20px; font-size: 13px; color: var(--accent); }
+
+  @media (max-width: 640px) {
+    .hero { padding: 64px 0 48px; }
+    .counts { gap: 28px; margin-top: 44px; }
+  }
+</style>

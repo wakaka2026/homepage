@@ -1,0 +1,72 @@
+---
+import { site, nav } from '../data/site';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true"></span>
+      {site.name}
+    </a>
+    <nav aria-label="主导航">
+      {nav.map((item) => (
+        <a
+          href={item.href}
+          class:list={['nav-link', { active: item.href === '/' ? path === '/' : path.startsWith(item.href) }]}
+          aria-current={item.href === '/' ? (path === '/' ? 'page' : undefined) : (path.startsWith(item.href) ? 'page' : undefined)}
+        >{item.label}</a>
+      ))}
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 68px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .brand-mark {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .nav-link {
+    font-size: 14px;
+    color: var(--muted);
+    padding: 4px 0;
+    border-bottom: 2px solid transparent;
+    transition: color .18s ease;
+  }
+  .nav-link:hover { color: var(--ink); }
+  .nav-link.active { color: var(--ink); border-bottom-color: var(--accent); }
+
+  @media (max-width: 640px) {
+    .header-inner { padding-top: 12px; padding-bottom: 12px; }
+    nav { gap: 16px; }
+    .nav-link { font-size: 13px; }
+  }
+</style>

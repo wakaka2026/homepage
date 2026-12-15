@@ -1,0 +1,41 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { entry: CollectionEntry<'likes'>; }
+const { entry } = Astro.props;
+const { title, note, type, link } = entry.data;
+---
+
+<article class="like-card">
+  <a
+    href={link ?? undefined}
+    target={link ? '_blank' : undefined}
+    rel={link ? 'noopener noreferrer' : undefined}
+    class="like-link"
+    tabindex={link ? undefined : '-1'}
+  >
+    <span class="type">{type}</span>
+    <h3>{title}</h3>
+    <p>{note}</p>
+    {link && <span class="arrow" aria-hidden="true">↗</span>}
+  </a>
+</article>
+
+<style>
+  .like-card {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fffdf9;
+    transition: border-color .18s ease, transform .18s ease;
+  }
+  .like-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .like-link { display: block; padding: 20px 22px; position: relative; }
+  .type {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .08em;
+    color: var(--accent);
+  }
+  h3 { font-size: 1rem; margin: 8px 0 6px; }
+  p { font-size: 13px; color: var(--muted); line-height: 1.65; }
+  .arrow { position: absolute; right: 18px; top: 18px; color: var(--muted); font-size: 14px; }
+</style>

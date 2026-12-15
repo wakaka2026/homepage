@@ -1,0 +1,28 @@
+---
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© {year} {site.name}</span>
+    <span class="foot-note">用 Astro 搭建 · 内容写在 Markdown 里</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--line);
+    margin-top: 40px;
+  }
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 22px;
+    padding-bottom: 30px;
+    font-size: 13px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+</style>

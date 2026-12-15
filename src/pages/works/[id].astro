@@ -1,0 +1,55 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const works = await getCollection('projects');
+  return works.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+interface Props { entry: CollectionEntry<'projects'> }
+const { entry } = Astro.props;
+const { title, description, category, year, tags, accent, demo, repo } = entry.data;
+const { Content } = await render(entry);
+const label = category === 'miniapp' ? '小程序' : '财务分析';
+const backHref = category === 'miniapp' ? '/miniapps' : '/finance';
+---
+
+<BaseLayout title={`${title} · 个人作品集`} description={description}>
+  <article class="section wrap detail" style={`--detail-accent:${accent}`}>
+    <a class="back" href={backHref}>← 返回{label}</a>
+    <header class="detail-head">
+      <p class="eyebrow">{label}{year ? ` · ${year}` : ''}</p>
+      <h1>{title}</h1>
+      <p class="subtitle">{description}</p>
+      <div class="tags">
+        {tags.map((tag) => <span class="tag">{tag}</span>)}
+      </div>
+      {(demo || repo) && (
+        <div class="links">
+          {demo && <a class="btn" href={demo} target="_blank" rel="noopener noreferrer">查看成品 ↗</a>}
+          {repo && <a class="btn btn-ghost" href={repo} target="_blank" rel="noopener noreferrer">源代码 ↗</a>}
+        </div>
+      )}
+    </header>
+    <div class="prose content">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .back { display: inline-block; font-size: 13px; color: var(--muted); margin-bottom: 44px; }
+  .back:hover { color: var(--accent); }
+  .detail-head { padding-bottom: 36px; border-bottom: 1px solid var(--line); }
+  h1 { margin: 14px 0 16px; }
+  .subtitle { font-size: 17px; color: var(--muted); max-width: 720px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
+  .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; }
+  .links { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+  .content { margin-top: 40px; }
+  .content :global(h2) { font-size: 1.4rem; margin: 1.8em 0 .7em; }
+  .content :global(h3) { font-size: 1.1rem; margin: 1.5em 0 .6em; }
+  .content :global(p), .content :global(li) { font-size: 16px; }
+  .content :global(ul), .content :global(ol) { padding-left: 1.4em; }
+</style>
