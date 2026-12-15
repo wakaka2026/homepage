@@ -1,7 +1,7 @@
 ---
 title: 会议室预订程序
 description: 一键提交申请权限，有序预约，高效议事~
-category: miniapp
+category: web
 year: 2026
 tags:
   - 定制化网页
