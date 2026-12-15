@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+# 内容管理后台配置（Sveltia CMS）
+# 部署前把下面 repo 改成你自己的 GitHub 仓库：用户名/仓库名
+
+backend:
+  name: github
+  repo: YOUR_USERNAME/YOUR_REPO
+  branch: main
+  # 使用 GitHub 个人令牌登录，无需自建 OAuth 服务器
+
+site_url: /
+media_folder: public/media
+public_folder: /media
+
+collections:
+  # 站点文字：名字、简介、邮箱等
+  - name: settings
+    label: 站点设置
+    files:
+      - name: site
+        label: 基本信息
+        file: src/data/site.json
+        format: json
+        fields:
+          - { label: 名字, name: name, widget: string }
+          - { label: 身份, name: role, widget: string }
+          - { label: 网站标题, name: title, widget: string }
+          - { label: 网站描述(SEO), name: description, widget: text }
+          - { label: 首页简介, name: intro, widget: text }
+          - { label: 邮箱, name: email, widget: string }
+          - { label: GitHub 链接, name: github, widget: string, required: false }
+          - { label: 微信号, name: wechat, widget: string, required: false }
+
+  # 作品（小程序 + 财务分析）
+  - name: projects
+    label: 作品
+    label_singular: 作品
+    folder: src/content/projects
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: 标题, name: title, widget: string }
+      - { label: 一句话简介, name: description, widget: text }
+      - label: 分类
+        name: category
+        widget: select
+        options:
+          - { label: 小程序, value: miniapp }
+          - { label: 财务分析, value: finance }
+      - { label: 年份, name: year, widget: number, value_type: int, min: 2000, max: 2100, required: false }
+      - { label: 标签, name: tags, widget: list, required: false }
+      - { label: 主题色(十六进制，如 #4f46e5), name: accent, widget: string, default: "#4f46e5" }
+      - { label: 成品链接, name: demo, widget: string, required: false }
+      - { label: 源码链接, name: repo, widget: string, required: false }
+      - { label: 首页精选, name: featured, widget: boolean, default: false }
+      - { label: 排序(越小越靠前), name: order, widget: number, value_type: int, default: 99 }
+      - { label: 正文, name: body, widget: markdown }
+
+  # 喜欢的东西
+  - name: likes
+    label: 喜欢的东西
+    label_singular: 收藏
+    folder: src/content/likes
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: 名称, name: title, widget: string }
+      - { label: 说明, name: note, widget: text }
+      - { label: 分类, name: type, widget: string, default: 其他 }
+      - { label: 链接, name: link, widget: string, required: false }
+      - { label: 排序(越小越靠前), name: order, widget: number, value_type: int, default: 99 }

@@ -1,6 +1,6 @@
 # 个人网站
 
-基于 Astro 的静态个人网站，用来持续积累作品。内容全部写在 Markdown 文件里，加作品不用改代码。
+基于 Astro 的静态个人网站，用来持续积累作品。内容写在 Markdown / JSON 文件里，加作品不用改代码。已集成 **Sveltia CMS 内容管理后台**，可在浏览器里可视化改文字、加作品。
 
 ## 本地运行
 
@@ -13,7 +13,7 @@ npm run preview  # 预览构建结果
 
 ## 改基本信息
 
-编辑 `src/data/site.ts`：名字、简介、邮箱、GitHub 链接都在这里。
+编辑 `src/data/site.json`：名字、简介、邮箱、GitHub 链接都在这里。这个文件也可以在下述后台里图形化编辑。
 
 ## 网站结构
 
@@ -72,6 +72,48 @@ link: https://...       # 可选
 order: 5
 ---
 ```
+
+## 内容管理后台（Sveltia CMS）
+
+网站带一个 `/admin` 后台，登录后可在线改站点文字、增删改作品和收藏，保存后自动提交到 GitHub 并触发 EdgeOne 重新部署。**无需服务器，完全免费。**
+
+### 首次配置（一次性）
+
+1. **建 GitHub 仓库**：在 GitHub 建一个仓库（可以是私有），把本项目 push 上去
+   ```bash
+   git remote add origin https://github.com/你的用户名/你的仓库名.git
+   git branch -M main
+   git push -u origin main
+   ```
+2. **改配置**：编辑 `public/admin/config.yml`，把 `repo: YOUR_USERNAME/YOUR_REPO` 改成 `repo: 你的用户名/你的仓库名`
+3. **重新构建部署**（把改动 push 上去）
+
+### 登录后台（Access Token 方式，无需 OAuth）
+
+1. 打开 `https://你的域名/admin`
+2. 点 **Sign in with Token**
+3. 按提示打开 GitHub 令牌生成页，生成一个 **Fine-grained token**，权限给:
+   - Contents: **Read and write**
+   - Metadata: Read（自动带）
+4. 复制令牌，粘贴回后台登录框
+
+令牌保存在你自己的浏览器里，别人无法使用。这台设备登录一次后，之后不用重复贴。
+
+> 为什么用令牌而不是普通登录：Sveltia 的 GitHub PKCE 登录目前尚未实现，令牌方式是唯一无需自建 OAuth 服务器的方案，对单人使用的个人站最简单可靠。
+
+### 后台能改什么
+
+| 栏目 | 内容 | 对应文件 |
+|---|---|---|
+| 站点设置 | 名字、身份、简介、邮箱、GitHub、微信 | `src/data/site.json` |
+| 作品 | 小程序 + 财务分析作品（含分类、标签、正文） | `src/content/projects/*.md` |
+| 喜欢的东西 | 收藏条目 | `src/content/likes/*.md` |
+
+改完点 **Publish**，会自动提交到 Git → EdgeOne 自动重新部署 → 几分钟后线上更新。
+
+### 图片上传
+
+后台可上传图片，存到 `public/media/`，前台用 `/media/文件名` 引用。
 
 ## 部署到线上
 
