@@ -7,7 +7,9 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="/" aria-label={`${site.name} — 回到首页`}>
-      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span class="brand-avatar">
+        <img src={site.avatar || '/avatar-default.svg'} alt={site.name} width="36" height="36" />
+      </span>
       <span class="brand-name">{site.name}</span>
     </a>
 
@@ -62,21 +64,17 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     font-weight: 600;
     white-space: nowrap;
   }
-  .brand-mark {
-    width: 20px;
-    height: 20px;
-    border: 1.5px solid var(--ink);
-    border-radius: 6px;
-    display: grid;
-    place-items: center;
-    transform: rotate(-8deg);
+  .brand-avatar {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--card);
+    box-shadow: 0 0 0 1px var(--line-strong);
+    background: var(--accent-soft);
   }
-  .brand-mark span {
-    width: 7px;
-    height: 7px;
-    border-radius: 2px;
-    background: var(--accent);
-  }
+  .brand-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .header-right { display: flex; align-items: center; gap: 18px; }
   nav {
     display: flex;

@@ -37,20 +37,29 @@ const paths = [
         </div>
       </div>
 
-      <div class="hero-art" aria-hidden="true" data-reveal style="--reveal-delay:120ms">
-        <div class="art-frame">
-          <div class="art-grid"></div>
-          <div class="art-window">
-            <div class="art-bar"><span></span><span></span><span></span></div>
-            <div class="art-body">
-              <div class="art-lines"><i></i><i></i><i></i></div>
-              <div class="art-bars"><b></b><b></b><b></b><b></b></div>
-            </div>
+      {featuredWorks.length > 0 && (
+        <div class="hero-featured" data-reveal style="--reveal-delay:120ms">
+          <div class="featured-head">
+            <span class="featured-label"><Icon name="sparkle" size={14} />精选作品</span>
+            <a href="/miniapps" class="featured-all">全部 <Icon name="arrow-up-right" size={13} /></a>
           </div>
-          <div class="art-badge art-badge-a"><Icon name="code" size={16} /></div>
-          <div class="art-badge art-badge-b"><Icon name="sparkle" size={16} /></div>
+          <div class="featured-list">
+            {featuredWorks.slice(0, 3).map((entry, i) => (
+              <a class="featured-item" href={`/works/${entry.id}`} style={`--item-delay:${i * 70}ms`}>
+                <span class="featured-icon" style={`--item-accent:${entry.data.accent}`}>
+                  <Icon name={entry.data.category === 'miniapp' ? 'phone' : 'chart'} size={18} />
+                </span>
+                <span class="featured-text">
+                  <strong>{entry.data.title}</strong>
+                  <small>{entry.data.category === 'miniapp' ? '小程序' : '财务分析'} · {entry.data.year ?? ''}</small>
+                </span>
+                <span class="featured-arrow"><Icon name="arrow-up-right" size={15} /></span>
+              </a>
+            ))}
+          </div>
+          <div class="featured-foot"><Icon name="code" size={14} />持续积累中，每件都是亲手做的</div>
         </div>
-      </div>
+      )}
     </div>
 
     <div class="wrap">
@@ -82,18 +91,6 @@ const paths = [
       ))}
     </div>
   </section>
-
-  {featuredWorks.length > 0 && (
-    <section class="section wrap">
-      <div class="section-head" data-reveal>
-        <h2>精选作品</h2>
-        <a href="/miniapps" class="more">全部作品 <Icon name="arrow" size={14} /></a>
-      </div>
-      <div class="grid">
-        {featuredWorks.map((entry) => <ProjectCard entry={entry} />)}
-      </div>
-    </section>
-  )}
 
   {likes.length > 0 && (
     <section class="section wrap">
@@ -137,55 +134,44 @@ const paths = [
   .lead { font-size: 17px; color: var(--muted); max-width: 620px; }
   .hero-actions { display: flex; gap: 12px; margin-top: 34px; flex-wrap: wrap; }
 
-  /* Decorative code-window illustration, built from CSS + SVG icons */
-  .hero-art { display: grid; place-items: center; }
-  .art-frame { position: relative; width: 100%; max-width: 380px; aspect-ratio: 1 / 1; }
-  .art-grid {
-    position: absolute; inset: -12px;
-    background-image: radial-gradient(circle, var(--line-strong) 1px, transparent 1px);
-    background-size: 18px 18px;
-    opacity: 0.7;
-    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 72%);
-    mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 72%);
-  }
-  .art-window {
-    position: absolute; inset: 30px 12px 30px 30px;
+  /* Featured works panel on the right of the hero */
+  .hero-featured {
     background: var(--card);
-    border: 1px solid var(--line-strong);
+    border: 1px solid var(--line);
     border-radius: var(--r-lg);
     box-shadow: var(--shadow-2);
-    overflow: hidden;
-    transform: rotate(2deg);
-    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    padding: 20px;
   }
-  .art-frame:hover .art-window { transform: rotate(0deg); }
-  .art-bar {
-    display: flex; gap: 6px; align-items: center;
-    height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line);
+  .featured-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 16px; }
+  .featured-label { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; color: var(--ink); }
+  .featured-label svg { color: var(--accent); }
+  .featured-all { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: var(--muted); transition: color 0.18s ease; }
+  .featured-all:hover { color: var(--accent); }
+  .featured-list { display: flex; flex-direction: column; gap: 8px; }
+  .featured-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px; border: 1px solid var(--line); border-radius: var(--r-md);
+    background: var(--paper-2);
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
   }
-  .art-bar span { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
-  .art-bar span:first-child { background: var(--accent); }
-  .art-body { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 26px 22px; height: calc(100% - 34px); }
-  .art-lines { display: flex; flex-direction: column; gap: 12px; padding-top: 6px; }
-  .art-lines i { height: 9px; border-radius: 5px; background: var(--line); }
-  .art-lines i:nth-child(1) { width: 85%; background: var(--accent); opacity: 0.75; }
-  .art-lines i:nth-child(2) { width: 65%; }
-  .art-lines i:nth-child(3) { width: 72%; }
-  .art-bars { display: flex; align-items: flex-end; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
-  .art-bars b { flex: 1; border-radius: 5px 5px 0 0; background: var(--accent); opacity: 0.25; }
-  .art-bars b:nth-child(1) { height: 40%; }
-  .art-bars b:nth-child(2) { height: 65%; opacity: 0.45; }
-  .art-bars b:nth-child(3) { height: 50%; opacity: 0.35; }
-  .art-bars b:nth-child(4) { height: 88%; opacity: 0.8; }
-  .art-badge {
-    position: absolute; z-index: 2;
-    width: 42px; height: 42px; display: grid; place-items: center;
-    background: var(--card); color: var(--accent);
-    border: 1px solid var(--line); border-radius: var(--r-md);
-    box-shadow: var(--shadow-1);
+  .featured-item:hover { border-color: var(--item-accent); transform: translateX(3px); box-shadow: var(--shadow-1); }
+  .featured-icon {
+    width: 40px; height: 40px; flex: none; display: grid; place-items: center;
+    border-radius: var(--r-sm);
+    background: color-mix(in srgb, var(--item-accent) 12%, transparent);
+    color: var(--item-accent);
   }
-  .art-badge-a { top: 14px; right: 6px; transform: rotate(-10deg); }
-  .art-badge-b { bottom: 22px; left: 0; transform: rotate(8deg); }
+  .featured-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .featured-text strong { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .featured-text small { font-size: 12px; color: var(--faint); margin-top: 2px; }
+  .featured-arrow { color: var(--faint); transition: color 0.2s ease, transform 0.2s ease; }
+  .featured-item:hover .featured-arrow { color: var(--item-accent); transform: translate(2px, -2px); }
+  .featured-foot {
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line);
+    font-size: 12px; color: var(--faint);
+  }
+  .featured-foot svg { color: var(--accent); }
 
   .counts {
     display: flex; align-items: flex-end; gap: 56px; flex-wrap: wrap;
@@ -229,8 +215,8 @@ const paths = [
   .cta p:not(.eyebrow) { color: var(--muted); font-size: 14px; }
 
   @media (max-width: 860px) {
-    .hero-inner { grid-template-columns: 1fr; gap: 40px; }
-    .hero-art { order: -1; max-width: 300px; margin: 0 auto; }
+    .hero-inner { grid-template-columns: 1fr; gap: 36px; }
+    .hero-featured { max-width: 460px; }
     .hero { padding-top: 56px; }
   }
   @media (max-width: 640px) {
