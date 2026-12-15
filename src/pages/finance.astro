@@ -2,20 +2,22 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import Icon from '../components/Icon.astro';
 
 const works = (await getCollection('projects'))
   .filter((p) => p.data.category === 'finance')
   .sort((a, b) => a.data.order - b.data.order);
 ---
 
-<BaseLayout title="财务分析程序 · 个人作品集">
+<BaseLayout title="财务分析程序 · 个人作品集" description="把数据、规则与计算写成程序：报表处理、指标计算、可视化看板。">
   <section class="section wrap">
-    <p class="eyebrow">02 / 作品</p>
-    <h1>财务分析程序</h1>
-    <p class="intro">把数据、规则与计算写成程序：报表处理、指标计算、可视化看板。让分析过程更清楚，也更省时间。</p>
+    <p class="eyebrow page-eyebrow" data-reveal><Icon name="chart" size={14} />02 / 作品</p>
+    <h1 data-reveal style="--reveal-delay:60ms">财务分析程序</h1>
+    <p class="intro" data-reveal style="--reveal-delay:120ms">把数据、规则与计算写成程序：报表处理、指标计算、可视化看板。让分析过程更清楚，也更省时间。</p>
 
-    <div class="section-head" style="margin-top:56px">
+    <div class="section-head" style="margin-top:56px" data-reveal>
       <h2>全部程序 <span class="count">{works.length}</span></h2>
+      <span class="hint"><Icon name="arrow-up-right" size={14} />点击查看详情</span>
     </div>
     <div class="grid">
       {works.map((entry) => <ProjectCard entry={entry} />)}
@@ -24,7 +26,9 @@ const works = (await getCollection('projects'))
 </BaseLayout>
 
 <style>
-  h1 { margin: 14px 0 18px; }
+  .page-eyebrow { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); }
+  h1 { margin: 16px 0 18px; }
   .intro { color: var(--muted); max-width: 680px; }
-  .count { font-family: var(--mono); font-size: .8em; color: var(--muted); font-weight: 400; }
+  .count { font-family: var(--mono); font-size: 0.8em; color: var(--faint); font-weight: 400; }
+  .hint { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--faint); }
 </style>

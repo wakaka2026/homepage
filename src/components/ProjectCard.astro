@@ -1,18 +1,21 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
 
 interface Props {
   entry: CollectionEntry<'projects'>;
 }
 const { entry } = Astro.props;
 const { title, description, category, year, tags, accent } = entry.data;
-const label = category === 'miniapp' ? '小程序' : '财务分析';
+const isMini = category === 'miniapp';
+const label = isMini ? '小程序' : '财务分析';
 const href = `/works/${entry.id}`;
 ---
 
-<article class="card">
-  <a class="cover" href={href} style={`--card-accent:${accent}`} aria-label={`查看 ${title}`}>
-    {category === 'miniapp' ? (
+<article class="card" style={`--card-accent:${accent}`} data-reveal>
+  <a class="cover" href={href} aria-label={`查看作品：${title}`}>
+    <span class="cover-grid" aria-hidden="true"></span>
+    {isMini ? (
       <svg viewBox="0 0 400 220" role="img" aria-label="小程序示意图形" preserveAspectRatio="xMidYMid meet">
         <rect x="163" y="24" width="74" height="150" rx="12" fill="none" stroke="currentColor" stroke-width="2" opacity="0.55"/>
         <line x1="178" y1="40" x2="222" y2="40" stroke="currentColor" stroke-width="2" opacity="0.35"/>
@@ -37,14 +40,19 @@ const href = `/works/${entry.id}`;
         <circle cx="253" cy="60" r="4" fill="currentColor"/>
       </svg>
     )}
-    <span class="cover-label">{label}</span>
+    <span class="cover-label">
+      <Icon name={isMini ? 'phone' : 'chart'} size={13} />
+      {label}
+    </span>
+    <span class="cover-arrow" aria-hidden="true"><Icon name="arrow-up-right" size={17} /></span>
   </a>
+
   <div class="card-body">
     <div class="card-meta">
-      <span class="eyebrow">{label}</span>
+      <span class="kind">{label}</span>
       {year && <span class="year">{year}</span>}
     </div>
-    <h3><a href={href}>{title}</a></h3>
+    <h3><a href={href}>{title}<span class="title-arrow" aria-hidden="true"><Icon name="arrow" size={15} /></span></a></h3>
     <p class="desc">{description}</p>
     <div class="tags">
       {tags.map((tag) => <span class="tag">{tag}</span>)}
@@ -54,49 +62,87 @@ const href = `/works/${entry.id}`;
 
 <style>
   .card {
-    background: var(--card-bg, #fffdf9);
+    /* Blend the per-project accent toward the theme text color so it stays legible in dark mode. */
+    --accent-ink: color-mix(in srgb, var(--card-accent) 62%, var(--ink));
+    background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--r-lg);
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    transition: transform .2s ease, border-color .2s ease;
+    box-shadow: var(--shadow-1);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
   }
-  .card:hover { transform: translateY(-3px); border-color: var(--card-accent); }
+  .card:hover, .card:focus-within {
+    transform: translateY(-5px);
+    border-color: color-mix(in srgb, var(--card-accent) 45%, var(--line));
+    box-shadow: var(--shadow-2);
+  }
 
   .cover {
     position: relative;
     display: block;
     aspect-ratio: 20 / 11;
-    background: color-mix(in srgb, var(--card-accent) 7%, var(--card-bg, #fffdf9));
-    color: var(--card-accent);
+    overflow: hidden;
+    background: color-mix(in srgb, var(--card-accent) 8%, var(--card-2));
+    color: var(--accent-ink);
     border-bottom: 1px solid var(--line);
   }
-  .cover svg { width: 100%; height: 100%; display: block; }
+  .cover-grid {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(to right, currentColor 1px, transparent 1px),
+      linear-gradient(to bottom, currentColor 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: 0.07;
+  }
+  .cover svg { position: relative; width: 100%; height: 100%; display: block; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+  .card:hover .cover svg { transform: scale(1.045); }
   .cover-label {
     position: absolute;
     left: 14px;
-    top: 12px;
+    top: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-family: var(--mono);
     font-size: 11px;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    opacity: .75;
+    letter-spacing: 0.06em;
+    opacity: 0.85;
   }
+  .cover-arrow {
+    position: absolute;
+    right: 14px;
+    top: 13px;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--accent-ink);
+    opacity: 0;
+    transform: translate(-4px, 4px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .card:hover .cover-arrow, .card:focus-within .cover-arrow { opacity: 1; transform: none; }
 
-  .card-body { padding: 22px 22px 24px; display: flex; flex-direction: column; flex: 1; }
+  .card-body { padding: 22px; display: flex; flex-direction: column; flex: 1; }
   .card-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-  .year { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .kind { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--accent-ink); }
+  .year { font-family: var(--mono); font-size: 12px; color: var(--faint); }
   h3 { font-size: 1.12rem; margin-bottom: 8px; }
-  h3 a:hover { color: var(--accent); }
+  h3 a { display: inline-flex; align-items: center; gap: 5px; }
+  .title-arrow { display: inline-flex; color: var(--faint); transition: transform 0.2s ease, color 0.2s ease; }
+  .card:hover .title-arrow { transform: translateX(3px); color: var(--accent-ink); }
   .desc { color: var(--muted); font-size: 14px; line-height: 1.7; flex: 1; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
   .tag {
     font-family: var(--mono);
     font-size: 11px;
     color: var(--muted);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 2px 9px;
+    background: var(--paper-2);
+    border-radius: var(--r-pill);
+    padding: 3px 10px;
   }
 </style>

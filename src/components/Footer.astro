@@ -1,28 +1,69 @@
 ---
-import { site } from '../data/site';
+import { site, nav } from '../data/site';
+import Icon from './Icon.astro';
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <span>© {year} {site.name}</span>
-    <span class="foot-note">用 Astro 搭建 · 内容写在 Markdown 里</span>
+    <div class="foot-brand">
+      <span class="foot-mark" aria-hidden="true"></span>
+      <div>
+        <strong>{site.name}</strong>
+        <p>{site.role} · 把想法做成能用的东西</p>
+      </div>
+    </div>
+    <nav class="foot-nav" aria-label="页脚导航">
+      {nav.slice(1).map((item) => <a href={item.href}>{item.label}</a>)}
+    </nav>
+    <div class="foot-meta">
+      <span>© {year} {site.name}</span>
+      <a class="back-top" href="#main">回到顶部 <Icon name="top" size={14} /></a>
+    </div>
   </div>
 </footer>
 
 <style>
   .site-footer {
     border-top: 1px solid var(--line);
-    margin-top: 40px;
+    margin-top: var(--s-9);
+    background: var(--paper-2);
   }
   .footer-inner {
     display: flex;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 16px;
-    padding-top: 22px;
-    padding-bottom: 30px;
+    gap: var(--s-6);
+    padding-top: var(--s-7);
+    padding-bottom: var(--s-7);
+    flex-wrap: wrap;
+  }
+  .foot-brand { display: flex; align-items: flex-start; gap: 12px; }
+  .foot-mark {
+    width: 12px;
+    height: 12px;
+    margin-top: 7px;
+    border-radius: 3px;
+    background: var(--accent);
+    transform: rotate(-8deg);
+  }
+  .foot-brand strong { font-family: var(--serif); font-size: 15px; }
+  .foot-brand p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .foot-nav { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; }
+  .foot-nav a { color: var(--muted); transition: color 0.18s ease; }
+  .foot-nav a:hover { color: var(--accent); }
+  .foot-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
     font-size: 13px;
     color: var(--muted);
-    flex-wrap: wrap;
+  }
+  .back-top { display: inline-flex; align-items: center; gap: 6px; transition: color 0.18s ease; }
+  .back-top:hover { color: var(--accent); }
+  @media (max-width: 640px) {
+    .footer-inner { flex-direction: column; }
+    .foot-meta { align-items: flex-start; }
   }
 </style>

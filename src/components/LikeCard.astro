@@ -1,41 +1,63 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+
 interface Props { entry: CollectionEntry<'likes'>; }
 const { entry } = Astro.props;
 const { title, note, type, link } = entry.data;
+
+const iconFor = (t: string) => {
+  if (/书|读|阅读/.test(t)) return 'book';
+  if (/走|漫步|城市/.test(t)) return 'walking';
+  if (/工具|效率|极简/.test(t)) return 'tools';
+  if (/数据|可视/.test(t)) return 'chart';
+  return 'sparkle';
+};
 ---
 
-<article class="like-card">
+<article class="like-card" data-reveal>
   <a
     href={link ?? undefined}
     target={link ? '_blank' : undefined}
     rel={link ? 'noopener noreferrer' : undefined}
     class="like-link"
     tabindex={link ? undefined : '-1'}
+    aria-label={link ? `${title}（在新窗口打开链接）` : undefined}
   >
-    <span class="type">{type}</span>
+    <span class="type"><Icon name={iconFor(type)} size={14} />{type}</span>
     <h3>{title}</h3>
     <p>{note}</p>
-    {link && <span class="arrow" aria-hidden="true">↗</span>}
+    {link && <span class="arrow" aria-hidden="true"><Icon name="arrow-up-right" size={16} /></span>}
   </a>
 </article>
 
 <style>
   .like-card {
+    position: relative;
     border: 1px solid var(--line);
-    border-radius: 10px;
-    background: #fffdf9;
-    transition: border-color .18s ease, transform .18s ease;
+    border-radius: var(--r-md);
+    background: var(--card);
+    box-shadow: var(--shadow-1);
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
   }
-  .like-card:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .like-link { display: block; padding: 20px 22px; position: relative; }
+  .like-card:hover, .like-card:focus-within {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-2);
+  }
+  .like-link { display: block; padding: 22px 22px 24px; position: relative; }
+  .like-link[tabindex='-1'] { cursor: default; }
   .type {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-family: var(--mono);
     font-size: 11px;
-    letter-spacing: .08em;
+    letter-spacing: 0.06em;
     color: var(--accent);
   }
-  h3 { font-size: 1rem; margin: 8px 0 6px; }
-  p { font-size: 13px; color: var(--muted); line-height: 1.65; }
-  .arrow { position: absolute; right: 18px; top: 18px; color: var(--muted); font-size: 14px; }
+  h3 { font-size: 1.02rem; margin: 12px 0 8px; }
+  p { font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .arrow { position: absolute; right: 18px; top: 18px; color: var(--faint); transition: color 0.2s ease, transform 0.2s ease; }
+  .like-card:hover .arrow { color: var(--accent); transform: translate(2px, -2px); }
 </style>

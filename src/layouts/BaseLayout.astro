@@ -15,26 +15,108 @@ const { title = site.title, description = site.description } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f5f0" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600;700&display=swap"
+    />
+    <!-- Set theme before first paint to avoid a light/dark flash. -->
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var dark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
     <style is:global>
       :root {
-        --paper: #f8f6f2;
+        color-scheme: light;
+
+        /* Palette — warm editorial neutrals + a single confident accent */
+        --paper: #f7f5f0;
+        --paper-2: #f1eee7;
         --card: #ffffff;
+        --card-2: #fffdf9;
         --ink: #1b1a18;
-        --muted: #716c64;
-        --line: #e2ddd4;
+        --ink-soft: #3d3a34;
+        --muted: #6f6a61;
+        --faint: #9a9489;
+        --line: #e4dfd5;
+        --line-strong: #d3ccbd;
         --accent: #4f46e5;
+        --accent-hover: #4338ca;
+        --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+        --accent-ring: color-mix(in srgb, var(--accent) 35%, transparent);
+        --on-accent: #ffffff;
+        --success: #0f766e;
+
+        /* Spacing scale (4px rhythm) */
+        --s-1: 4px;
+        --s-2: 8px;
+        --s-3: 12px;
+        --s-4: 16px;
+        --s-5: 24px;
+        --s-6: 32px;
+        --s-7: 48px;
+        --s-8: 64px;
+        --s-9: 96px;
+
+        /* Radii & elevation */
+        --r-sm: 8px;
+        --r-md: 12px;
+        --r-lg: 18px;
+        --r-pill: 999px;
+        --shadow-1: 0 1px 2px rgba(27, 26, 24, 0.04), 0 4px 14px rgba(27, 26, 24, 0.04);
+        --shadow-2: 0 10px 30px rgba(27, 26, 24, 0.09);
+
+        /* Type */
         --serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
         --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
           'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
         --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+
+        --header-h: 68px;
       }
 
-      * { box-sizing: border-box; }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --paper: #141312;
+        --paper-2: #1b1a18;
+        --card: #1e1d1b;
+        --card-2: #232220;
+        --ink: #f3f1ec;
+        --ink-soft: #d6d2c9;
+        --muted: #a8a298;
+        --faint: #7e786e;
+        --line: #33312d;
+        --line-strong: #46433d;
+        --accent: #a5a0ff;
+        --accent-hover: #c0bcff;
+        --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+        --accent-ring: color-mix(in srgb, var(--accent) 45%, transparent);
+        --on-accent: #141312;
+        --success: #5eead4;
+        --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.25);
+        --shadow-2: 0 12px 32px rgba(0, 0, 0, 0.45);
+      }
 
-      html { scroll-behavior: smooth; }
+      *,
+      *::before,
+      *::after { box-sizing: border-box; }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: calc(var(--header-h) + 16px);
+      }
 
       body {
         margin: 0;
@@ -44,22 +126,66 @@ const { title = site.title, description = site.description } = Astro.props;
         font-size: 16px;
         line-height: 1.75;
         -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        transition: background-color 0.25s ease, color 0.25s ease;
       }
 
+      ::selection { background: var(--accent); color: var(--on-accent); }
+
       a { color: inherit; text-decoration: none; }
+      img, svg { max-width: 100%; }
+
+      /* Keyboard focus: visible ring on every interactive element (WCAG 2.2) */
+      :where(a, button, [tabindex]):focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+      :where(a, button):focus:not(:focus-visible) { outline: none; }
+
+      .skip-link {
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        z-index: 200;
+        transform: translateY(-160%);
+        background: var(--ink);
+        color: var(--paper);
+        padding: 10px 16px;
+        border-radius: var(--r-sm);
+        font-size: 14px;
+        transition: transform 0.18s ease;
+      }
+      .skip-link:focus { transform: translateY(0); }
+
+      .scroll-progress {
+        position: fixed;
+        inset: 0 auto auto 0;
+        height: 2px;
+        width: 100%;
+        z-index: 120;
+        pointer-events: none;
+      }
+      .scroll-progress span {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--accent);
+        transition: width 0.08s linear;
+      }
 
       .wrap {
         width: 100%;
         max-width: 1040px;
         margin: 0 auto;
-        padding: 0 24px;
+        padding: 0 var(--s-5);
       }
 
       main { min-height: 60vh; }
 
       h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.35; margin: 0; }
       h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: -0.02em; }
-      h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+      h2 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -0.01em; }
       h3 { font-size: 1.15rem; }
       p { margin: 0; }
 
@@ -83,22 +209,33 @@ const { title = site.title, description = site.description } = Astro.props;
         padding-bottom: 14px;
         border-bottom: 1px solid var(--line);
       }
-
       .section-head p { color: var(--muted); font-size: 14px; }
 
       .btn {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 8px;
-        padding: 11px 20px;
+        min-height: 44px;
+        padding: 10px 20px;
         border: 1px solid var(--ink);
-        border-radius: 999px;
+        border-radius: var(--r-pill);
         font-size: 14px;
-        transition: background .18s ease, color .18s ease, transform .18s ease;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease,
+          box-shadow 0.18s ease, border-color 0.18s ease;
       }
-      .btn:hover { background: var(--ink); color: var(--paper); transform: translateY(-1px); }
-      .btn-ghost { border-color: var(--line); }
+      .btn:hover {
+        background: var(--ink);
+        color: var(--paper);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-1);
+      }
+      .btn:active { transform: translateY(0); }
+      .btn-ghost { border-color: var(--line-strong); background: var(--card-2); }
       .btn-ghost:hover { background: var(--card); color: var(--ink); border-color: var(--ink); }
+      .btn .icon { flex: none; }
 
       .grid {
         display: grid;
@@ -108,21 +245,107 @@ const { title = site.title, description = site.description } = Astro.props;
 
       .prose { max-width: 720px; }
       .prose p { margin-bottom: 1.1em; }
-      .prose h2 { margin: 2em 0 .6em; }
+      .prose h2 { margin: 2em 0 0.6em; }
       .prose ul { padding-left: 1.3em; }
-      .prose li { margin-bottom: .4em; }
-      .prose a { border-bottom: 1px solid var(--accent); }
+      .prose li { margin-bottom: 0.4em; }
+      .prose a { border-bottom: 1px solid var(--accent); color: var(--accent); }
+
+      /* Reveal on scroll: hidden only when JS is active, never for crawlers/no-JS. */
+      .js [data-reveal] {
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        transition-delay: var(--reveal-delay, 0ms);
+      }
+      .js [data-reveal].is-visible { opacity: 1; transform: none; }
 
       @media (prefers-reduced-motion: reduce) {
-        * { scroll-behavior: auto !important; transition: none !important; }
+        html { scroll-behavior: auto; }
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+        .js [data-reveal] { opacity: 1 !important; transform: none !important; }
       }
     </style>
   </head>
   <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <div class="scroll-progress" aria-hidden="true"><span id="progress-bar"></span></div>
     <Header />
-    <main>
+    <main id="main">
       <slot />
     </main>
     <Footer />
+
+    <script is:inline>
+      (function () {
+        document.documentElement.classList.add('js');
+
+        // Scroll progress indicator
+        var bar = document.getElementById('progress-bar');
+        var ticking = false;
+        function updateProgress() {
+          var h = document.documentElement;
+          var max = h.scrollHeight - h.clientHeight;
+          var pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+          if (bar) bar.style.width = pct + '%';
+          ticking = false;
+        }
+        window.addEventListener('scroll', function () {
+          if (!ticking) {
+            window.requestAnimationFrame(updateProgress);
+            ticking = true;
+          }
+        }, { passive: true });
+        updateProgress();
+
+        // Theme toggle
+        function setTheme(next) {
+          document.documentElement.dataset.theme = next;
+          try { localStorage.setItem('theme', next); } catch (e) {}
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', next === 'dark' ? '#141312' : '#f7f5f0');
+          updateThemeButton();
+        }
+        function updateThemeButton() {
+          var btn = document.querySelector('[data-theme-toggle]');
+          if (!btn) return;
+          var dark = document.documentElement.dataset.theme === 'dark';
+          btn.setAttribute('aria-pressed', String(dark));
+          btn.setAttribute('aria-label', dark ? '切换到浅色模式' : '切换到深色模式');
+          var sun = btn.querySelector('.icon-sun');
+          var moon = btn.querySelector('.icon-moon');
+          if (sun) sun.style.display = dark ? 'none' : '';
+          if (moon) moon.style.display = dark ? '' : 'none';
+        }
+        document.addEventListener('click', function (e) {
+          var btn = e.target.closest && e.target.closest('[data-theme-toggle]');
+          if (!btn) return;
+          var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          setTheme(next);
+        });
+        updateThemeButton();
+
+        // Reveal on scroll (skipped entirely under reduced motion)
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var reveals = document.querySelectorAll('[data-reveal]');
+        if (reduce || !('IntersectionObserver' in window)) {
+          reveals.forEach(function (el) { el.classList.add('is-visible'); });
+        } else {
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            });
+          }, { rootMargin: '0px 0px -40px 0px', threshold: 0.08 });
+          reveals.forEach(function (el) { io.observe(el); });
+        }
+      })();
+    </script>
   </body>
 </html>

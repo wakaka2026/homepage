@@ -2,17 +2,18 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LikeCard from '../components/LikeCard.astro';
+import Icon from '../components/Icon.astro';
 
 const likes = (await getCollection('likes')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<BaseLayout title="喜欢的东西 · 个人作品集">
+<BaseLayout title="喜欢的东西 · 个人作品集" description="工作之外，一些让我觉得有意思的东西：工具、书、视频、想法。">
   <section class="section wrap">
-    <p class="eyebrow">03 / 杂货铺</p>
-    <h1>喜欢的东西</h1>
-    <p class="intro">工作之外，一些让我觉得有意思的东西：工具、书、视频、想法。会慢慢往里加。</p>
+    <p class="eyebrow page-eyebrow" data-reveal><Icon name="heart" size={14} />03 / 杂货铺</p>
+    <h1 data-reveal style="--reveal-delay:60ms">喜欢的东西</h1>
+    <p class="intro" data-reveal style="--reveal-delay:120ms">工作之外，一些让我觉得有意思的东西：工具、书、视频、想法。会慢慢往里加。</p>
 
-    <div class="section-head" style="margin-top:56px">
+    <div class="section-head" style="margin-top:56px" data-reveal>
       <h2>收藏 <span class="count">{likes.length}</span></h2>
     </div>
     <div class="grid">
@@ -22,7 +23,8 @@ const likes = (await getCollection('likes')).sort((a, b) => a.data.order - b.dat
 </BaseLayout>
 
 <style>
-  h1 { margin: 14px 0 18px; }
+  .page-eyebrow { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); }
+  h1 { margin: 16px 0 18px; }
   .intro { color: var(--muted); max-width: 680px; }
-  .count { font-family: var(--mono); font-size: .8em; color: var(--muted); font-weight: 400; }
+  .count { font-family: var(--mono); font-size: 0.8em; color: var(--faint); font-weight: 400; }
 </style>

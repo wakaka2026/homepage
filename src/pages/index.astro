@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import LikeCard from '../components/LikeCard.astro';
+import Icon from '../components/Icon.astro';
 import { site } from '../data/site';
 
 const projects = (await getCollection('projects')).sort(
@@ -13,58 +14,80 @@ const featured = projects.filter((p) => p.data.featured).slice(0, 3);
 const featuredWorks = featured.length ? featured : projects.slice(0, 3);
 const miniCount = projects.filter((p) => p.data.category === 'miniapp').length;
 const financeCount = projects.filter((p) => p.data.category === 'finance').length;
+
+const paths = [
+  { num: '01', href: '/miniapps', icon: 'phone', title: '小程序与网站', desc: '从需求到上线，把小工具做成别人真的能用的东西。', more: '查看作品' },
+  { num: '02', href: '/finance', icon: 'chart', title: '财务分析程序', desc: '把数据、规则和计算写成程序，让分析更清楚也更省时间。', more: '查看作品' },
+  { num: '03', href: '/likes', icon: 'heart', title: '喜欢的东西', desc: '工作之外，一些让我觉得有意思的收藏和念头。', more: '去看看' },
+];
 ---
 
 <BaseLayout>
   <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow">个人作品集 · {site.role}</p>
-      <h1>把想法，<br />做成能用的东西。</h1>
-      <p class="lead">{site.intro}</p>
-      <div class="hero-actions">
-        <a class="btn" href="/miniapps">看小程序作品</a>
-        <a class="btn btn-ghost" href="/finance">看财务分析</a>
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow hero-eyebrow" data-reveal>
+          <span class="dot" aria-hidden="true"></span>个人作品集 · {site.role}
+        </p>
+        <h1 data-reveal style="--reveal-delay:60ms">把想法，<br /><span class="accent-text">做成能用的东西。</span></h1>
+        <p class="lead" data-reveal style="--reveal-delay:120ms">{site.intro}</p>
+        <div class="hero-actions" data-reveal style="--reveal-delay:180ms">
+          <a class="btn" href="/miniapps">看小程序作品 <Icon name="arrow" size={16} /></a>
+          <a class="btn btn-ghost" href="/finance">看财务分析 <Icon name="arrow-up-right" size={15} /></a>
+        </div>
       </div>
-      <div class="counts">
+
+      <div class="hero-art" aria-hidden="true" data-reveal style="--reveal-delay:120ms">
+        <div class="art-frame">
+          <div class="art-grid"></div>
+          <div class="art-window">
+            <div class="art-bar"><span></span><span></span><span></span></div>
+            <div class="art-body">
+              <div class="art-lines"><i></i><i></i><i></i></div>
+              <div class="art-bars"><b></b><b></b><b></b><b></b></div>
+            </div>
+          </div>
+          <div class="art-badge art-badge-a"><Icon name="code" size={16} /></div>
+          <div class="art-badge art-badge-b"><Icon name="sparkle" size={16} /></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="counts" data-reveal style="--reveal-delay:220ms">
         <div><strong>{miniCount}</strong><span>小程序作品</span></div>
         <div><strong>{financeCount}</strong><span>财务分析程序</span></div>
         <div><strong>{likes.length}</strong><span>喜欢的东西</span></div>
+        <div class="counts-note"><Icon name="sparkle" size={15} />持续更新中</div>
       </div>
     </div>
   </section>
 
   <section class="section wrap" id="paths">
-    <div class="section-head">
+    <div class="section-head" data-reveal>
       <h2>我在做什么</h2>
-      <a href="/about" class="more">更多关于我 →</a>
+      <a href="/about" class="more">更多关于我 <Icon name="arrow" size={14} /></a>
     </div>
     <div class="grid">
-      <a class="path" href="/miniapps">
-        <span class="path-num">01</span>
-        <h3>小程序与网站</h3>
-        <p>从需求到上线，把小工具做成别人真的能用的东西。</p>
-        <span class="path-more">查看作品 →</span>
-      </a>
-      <a class="path" href="/finance">
-        <span class="path-num">02</span>
-        <h3>财务分析程序</h3>
-        <p>把数据、规则和计算写成程序，让分析更清楚也更省时间。</p>
-        <span class="path-more">查看作品 →</span>
-      </a>
-      <a class="path" href="/likes">
-        <span class="path-num">03</span>
-        <h3>喜欢的东西</h3>
-        <p>工作之外，一些让我觉得有意思的收藏和念头。</p>
-        <span class="path-more">去看看 →</span>
-      </a>
+      {paths.map((p, i) => (
+        <a class="path" href={p.href} data-reveal style={`--reveal-delay:${i * 70}ms`}>
+          <span class="path-top">
+            <span class="path-icon"><Icon name={p.icon} size={20} /></span>
+            <span class="path-num">{p.num}</span>
+          </span>
+          <h3>{p.title}</h3>
+          <p>{p.desc}</p>
+          <span class="path-more">{p.more} <Icon name="arrow" size={14} /></span>
+        </a>
+      ))}
     </div>
   </section>
 
   {featuredWorks.length > 0 && (
     <section class="section wrap">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <h2>精选作品</h2>
-        <a href="/miniapps" class="more">全部作品 →</a>
+        <a href="/miniapps" class="more">全部作品 <Icon name="arrow" size={14} /></a>
       </div>
       <div class="grid">
         {featuredWorks.map((entry) => <ProjectCard entry={entry} />)}
@@ -74,53 +97,145 @@ const financeCount = projects.filter((p) => p.data.category === 'finance').lengt
 
   {likes.length > 0 && (
     <section class="section wrap">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <h2>最近喜欢</h2>
-        <a href="/likes" class="more">全部 →</a>
+        <a href="/likes" class="more">全部 <Icon name="arrow" size={14} /></a>
       </div>
       <div class="grid">
         {likes.slice(0, 3).map((entry) => <LikeCard entry={entry} />)}
       </div>
     </section>
   )}
+
+  <section class="cta wrap" data-reveal>
+    <div class="cta-inner">
+      <div>
+        <p class="eyebrow">保持联系</p>
+        <h2>有个想法？一起聊聊。</h2>
+        <p>无论是小程序、网站还是数据分析，欢迎来信交流。</p>
+      </div>
+      <a class="btn" href={`mailto:${site.email}`}><Icon name="mail" size={16} />给我写信</a>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
-  .hero { padding: 96px 0 72px; }
-  .hero h1 { margin: 18px 0 22px; }
+  .hero { padding: 88px 0 0; }
+  .hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: 56px;
+  }
+  .hero-eyebrow { display: inline-flex; align-items: center; gap: 9px; }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .hero h1 { margin: 20px 0 24px; }
+  .accent-text { color: var(--accent); }
   .lead { font-size: 17px; color: var(--muted); max-width: 620px; }
   .hero-actions { display: flex; gap: 12px; margin-top: 34px; flex-wrap: wrap; }
-  .counts {
-    display: flex;
-    gap: 48px;
-    margin-top: 64px;
-    padding-top: 26px;
-    border-top: 1px solid var(--line);
-    flex-wrap: wrap;
-  }
-  .counts div { display: flex; flex-direction: column; }
-  .counts strong { font-family: var(--serif); font-size: 2rem; line-height: 1.2; }
-  .counts span { font-size: 13px; color: var(--muted); }
 
-  .more { font-size: 14px; color: var(--muted); white-space: nowrap; }
+  /* Decorative code-window illustration, built from CSS + SVG icons */
+  .hero-art { display: grid; place-items: center; }
+  .art-frame { position: relative; width: 100%; max-width: 380px; aspect-ratio: 1 / 1; }
+  .art-grid {
+    position: absolute; inset: -12px;
+    background-image: radial-gradient(circle, var(--line-strong) 1px, transparent 1px);
+    background-size: 18px 18px;
+    opacity: 0.7;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 72%);
+    mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 72%);
+  }
+  .art-window {
+    position: absolute; inset: 30px 12px 30px 30px;
+    background: var(--card);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-2);
+    overflow: hidden;
+    transform: rotate(2deg);
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .art-frame:hover .art-window { transform: rotate(0deg); }
+  .art-bar {
+    display: flex; gap: 6px; align-items: center;
+    height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line);
+  }
+  .art-bar span { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
+  .art-bar span:first-child { background: var(--accent); }
+  .art-body { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 26px 22px; height: calc(100% - 34px); }
+  .art-lines { display: flex; flex-direction: column; gap: 12px; padding-top: 6px; }
+  .art-lines i { height: 9px; border-radius: 5px; background: var(--line); }
+  .art-lines i:nth-child(1) { width: 85%; background: var(--accent); opacity: 0.75; }
+  .art-lines i:nth-child(2) { width: 65%; }
+  .art-lines i:nth-child(3) { width: 72%; }
+  .art-bars { display: flex; align-items: flex-end; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .art-bars b { flex: 1; border-radius: 5px 5px 0 0; background: var(--accent); opacity: 0.25; }
+  .art-bars b:nth-child(1) { height: 40%; }
+  .art-bars b:nth-child(2) { height: 65%; opacity: 0.45; }
+  .art-bars b:nth-child(3) { height: 50%; opacity: 0.35; }
+  .art-bars b:nth-child(4) { height: 88%; opacity: 0.8; }
+  .art-badge {
+    position: absolute; z-index: 2;
+    width: 42px; height: 42px; display: grid; place-items: center;
+    background: var(--card); color: var(--accent);
+    border: 1px solid var(--line); border-radius: var(--r-md);
+    box-shadow: var(--shadow-1);
+  }
+  .art-badge-a { top: 14px; right: 6px; transform: rotate(-10deg); }
+  .art-badge-b { bottom: 22px; left: 0; transform: rotate(8deg); }
+
+  .counts {
+    display: flex; align-items: flex-end; gap: 56px; flex-wrap: wrap;
+    margin-top: 76px; padding-top: 28px; border-top: 1px solid var(--line);
+  }
+  .counts div:not(.counts-note) { display: flex; flex-direction: column; }
+  .counts strong { font-family: var(--serif); font-size: 2.2rem; line-height: 1.1; }
+  .counts span { font-size: 13px; color: var(--muted); }
+  .counts-note { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: 13px; margin-left: auto; }
+
+  .more { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); white-space: nowrap; transition: color 0.18s ease; }
   .more:hover { color: var(--accent); }
 
   .path {
-    display: block;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 28px 24px 24px;
-    background: #fffdf9;
-    transition: border-color .2s ease, transform .2s ease;
+    display: flex; flex-direction: column;
+    border: 1px solid var(--line); border-radius: var(--r-lg);
+    padding: 26px 24px 24px; background: var(--card);
+    box-shadow: var(--shadow-1);
+    transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
   }
-  .path:hover { border-color: var(--accent); transform: translateY(-3px); }
-  .path-num { font-family: var(--mono); font-size: 12px; color: var(--accent); }
-  .path h3 { margin: 14px 0 10px; font-size: 1.3rem; }
+  .path:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: var(--shadow-2); }
+  .path-top { display: flex; align-items: center; justify-content: space-between; }
+  .path-icon {
+    width: 42px; height: 42px; display: grid; place-items: center;
+    border-radius: var(--r-sm); background: var(--accent-soft); color: var(--accent);
+  }
+  .path-num { font-family: var(--mono); font-size: 12px; color: var(--faint); }
+  .path h3 { margin: 20px 0 10px; font-size: 1.3rem; }
   .path p { color: var(--muted); font-size: 14px; min-height: 3.2em; }
-  .path-more { display: inline-block; margin-top: 20px; font-size: 13px; color: var(--accent); }
+  .path-more { display: inline-flex; align-items: center; gap: 5px; margin-top: 22px; font-size: 13px; color: var(--accent); }
+  .path:hover .path-more svg { transform: translateX(3px); }
+  .path-more svg { transition: transform 0.2s ease; }
 
+  .cta { margin-top: var(--s-6); }
+  .cta-inner {
+    display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap;
+    background: var(--paper-2); border: 1px solid var(--line);
+    border-radius: var(--r-lg); padding: 38px 40px;
+  }
+  .cta h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); margin: 10px 0 8px; }
+  .cta p:not(.eyebrow) { color: var(--muted); font-size: 14px; }
+
+  @media (max-width: 860px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+    .hero-art { order: -1; max-width: 300px; margin: 0 auto; }
+    .hero { padding-top: 56px; }
+  }
   @media (max-width: 640px) {
-    .hero { padding: 64px 0 48px; }
-    .counts { gap: 28px; margin-top: 44px; }
+    .counts { gap: 28px; margin-top: 48px; }
+    .counts-note { margin-left: 0; }
+    .cta-inner { padding: 28px 24px; }
   }
 </style>
