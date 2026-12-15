@@ -8,7 +8,7 @@ backend:
   branch: main
   # 使用 GitHub 个人令牌登录，无需自建 OAuth 服务器
 
-site_url: /
+site_url: https://ctdfcfe.online
 media_folder: public/media
 public_folder: /media
 
