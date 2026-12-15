@@ -6,8 +6,8 @@ year: 2026
 tags:
   - 定制化网页
   - 云开发
-accent: '#4f46e5'
-demo: ''
+accent: '#00997f'
+demo: https://meeting-room-booking-36170.app.workbuddy.host/?sharecode=SKJT5VEGCC
 repo: ''
 featured: true
 order: 1
