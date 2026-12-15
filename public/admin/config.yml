@@ -4,7 +4,7 @@
 
 backend:
   name: github
-  repo: YOUR_USERNAME/YOUR_REPO
+  repo: wakaka2026/homepage
   branch: main
   # 使用 GitHub 个人令牌登录，无需自建 OAuth 服务器
 
