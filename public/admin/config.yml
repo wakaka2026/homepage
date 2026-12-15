@@ -50,7 +50,7 @@ collections:
           - { label: 财务分析, value: finance }
       - { label: 年份, name: year, widget: number, value_type: int, min: 2000, max: 2100, required: false }
       - { label: 标签, name: tags, widget: list, required: false }
-      - { label: 主题色(十六进制，如 #4f46e5), name: accent, widget: string, default: "#4f46e5" }
+      - { label: "主题色(十六进制，如 #4f46e5)", name: accent, widget: string, default: "#4f46e5" }
       - { label: 成品链接, name: demo, widget: string, required: false }
       - { label: 源码链接, name: repo, widget: string, required: false }
       - { label: 首页精选, name: featured, widget: boolean, default: false }
