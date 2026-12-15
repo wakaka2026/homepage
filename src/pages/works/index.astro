@@ -30,7 +30,7 @@ const counts = Object.fromEntries(
       ))}
     </div>
 
-    <div class="grid" data-works>
+    <div class="work-list" data-works>
       {works.map((entry) => <ProjectCard entry={entry} />)}
     </div>
 
@@ -78,6 +78,10 @@ const counts = Object.fromEntries(
   .page-eyebrow { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); }
   h1 { margin: 16px 0 18px; }
   .intro { color: var(--muted); max-width: 680px; }
+
+  /* Cards share the row equally: 1 fills the width, 2 split 50/50, 3 split into thirds.
+     The basis in ProjectCard (300px) sets the floor — below it, cards wrap to a new row. */
+  .work-list { display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch; }
 
   .filters {
     display: flex; flex-wrap: wrap; gap: 8px;
