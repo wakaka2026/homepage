@@ -2,6 +2,7 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
+import { getCategory } from '../../data/categories';
 
 export async function getStaticPaths() {
   const works = await getCollection('projects');
@@ -12,17 +13,16 @@ interface Props { entry: CollectionEntry<'projects'> }
 const { entry } = Astro.props;
 const { title, description, category, year, tags, accent, demo, repo } = entry.data;
 const { Content } = await render(entry);
-const isMini = category === 'miniapp';
-const label = isMini ? '小程序' : '财务分析';
-const backHref = isMini ? '/miniapps' : '/finance';
+const cat = getCategory(category);
+const label = cat.label;
 ---
 
 <BaseLayout title={`${title} · 个人作品集`} description={description}>
   <article class="section wrap detail" style={`--detail-accent:${accent}`}>
-    <a class="back" href={backHref}><Icon name="arrow-left" size={15} />返回{label}列表</a>
+    <a class="back" href={`/works?cat=${category}`}><Icon name="arrow-left" size={15} />返回作品列表</a>
     <header class="detail-head" data-reveal>
       <div class="detail-top">
-        <p class="eyebrow"><Icon name={isMini ? 'phone' : 'chart'} size={14} />{label}{year ? ` · ${year}` : ''}</p>
+        <p class="eyebrow"><Icon name={cat.icon} size={14} />{label}{year ? ` · ${year}` : ''}</p>
         <span class="detail-rule" aria-hidden="true"></span>
       </div>
       <h1>{title}</h1>

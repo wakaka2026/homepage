@@ -1,21 +1,35 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
+import { getCategory } from '../data/categories';
 
 interface Props {
   entry: CollectionEntry<'projects'>;
 }
 const { entry } = Astro.props;
 const { title, description, category, year, tags, accent } = entry.data;
-const isMini = category === 'miniapp';
-const label = isMini ? '小程序' : '财务分析';
+const cat = getCategory(category);
+const label = cat.label;
 const href = `/works/${entry.id}`;
 ---
 
-<article class="card" style={`--card-accent:${accent}`} data-reveal>
+<article class="card" style={`--card-accent:${accent}`} data-work-card data-category={category} data-reveal>
   <a class="cover" href={href} aria-label={`查看作品：${title}`}>
     <span class="cover-grid" aria-hidden="true"></span>
-    {isMini ? (
+    {cat.cover === 'web' && (
+      <svg viewBox="0 0 400 220" role="img" aria-label="网页示意图形" preserveAspectRatio="xMidYMid meet">
+        <rect x="74" y="34" width="252" height="152" rx="12" fill="none" stroke="currentColor" stroke-width="2" opacity="0.55"/>
+        <line x1="74" y1="66" x2="326" y2="66" stroke="currentColor" stroke-width="2" opacity="0.4"/>
+        <circle cx="94" cy="50" r="4" fill="currentColor" opacity="0.6"/>
+        <circle cx="110" cy="50" r="4" fill="currentColor" opacity="0.35"/>
+        <circle cx="126" cy="50" r="4" fill="currentColor" opacity="0.2"/>
+        <rect x="98" y="88" width="92" height="12" rx="4" fill="currentColor" opacity="0.45"/>
+        <rect x="98" y="110" width="130" height="8" rx="4" fill="currentColor" opacity="0.2"/>
+        <rect x="98" y="128" width="112" height="8" rx="4" fill="currentColor" opacity="0.2"/>
+        <rect x="98" y="152" width="62" height="22" rx="6" fill="currentColor" opacity="0.35"/>
+      </svg>
+    )}
+    {cat.cover === 'phone' && (
       <svg viewBox="0 0 400 220" role="img" aria-label="小程序示意图形" preserveAspectRatio="xMidYMid meet">
         <rect x="163" y="24" width="74" height="150" rx="12" fill="none" stroke="currentColor" stroke-width="2" opacity="0.55"/>
         <line x1="178" y1="40" x2="222" y2="40" stroke="currentColor" stroke-width="2" opacity="0.35"/>
@@ -27,7 +41,19 @@ const href = `/works/${entry.id}`;
         <circle cx="310" cy="62" r="9" fill="currentColor" opacity="0.3"/>
         <circle cx="334" cy="62" r="9" fill="currentColor" opacity="0.15"/>
       </svg>
-    ) : (
+    )}
+    {cat.cover === 'sticker' && (
+      <svg viewBox="0 0 400 220" role="img" aria-label="表情包示意图形" preserveAspectRatio="xMidYMid meet">
+        <rect x="122" y="26" width="126" height="126" rx="20" fill="none" stroke="currentColor" stroke-width="2" opacity="0.5" transform="rotate(-7 185 89)"/>
+        <rect x="158" y="58" width="126" height="126" rx="20" fill="none" stroke="currentColor" stroke-width="2" opacity="0.65" transform="rotate(6 221 121)"/>
+        <circle cx="192" cy="98" r="4" fill="currentColor" opacity="0.7"/>
+        <circle cx="222" cy="98" r="4" fill="currentColor" opacity="0.7"/>
+        <path d="M190 118q11 12 24 0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+        <circle cx="300" cy="52" r="7" fill="currentColor" opacity="0.3"/>
+        <circle cx="104" cy="164" r="5" fill="currentColor" opacity="0.25"/>
+      </svg>
+    )}
+    {cat.cover === 'chart' && (
       <svg viewBox="0 0 400 220" role="img" aria-label="数据分析示意图形" preserveAspectRatio="xMidYMid meet">
         <line x1="112" y1="164" x2="300" y2="164" stroke="currentColor" stroke-width="2" opacity="0.4"/>
         <line x1="112" y1="164" x2="112" y2="50" stroke="currentColor" stroke-width="2" opacity="0.4"/>
@@ -40,8 +66,15 @@ const href = `/works/${entry.id}`;
         <circle cx="253" cy="60" r="4" fill="currentColor"/>
       </svg>
     )}
+    {cat.cover === 'other' && (
+      <svg viewBox="0 0 400 220" role="img" aria-label="其他作品示意图形" preserveAspectRatio="xMidYMid meet">
+        <path d="M200 38 292 78 200 118 108 78 200 38Z" fill="none" stroke="currentColor" stroke-width="2" opacity="0.55"/>
+        <path d="M108 106 200 146 292 106" fill="none" stroke="currentColor" stroke-width="2" opacity="0.4"/>
+        <path d="M108 134 200 174 292 134" fill="none" stroke="currentColor" stroke-width="2" opacity="0.25"/>
+      </svg>
+    )}
     <span class="cover-label">
-      <Icon name={isMini ? 'phone' : 'chart'} size={13} />
+      <Icon name={cat.icon} size={13} />
       {label}
     </span>
     <span class="cover-arrow" aria-hidden="true"><Icon name="arrow-up-right" size={17} /></span>

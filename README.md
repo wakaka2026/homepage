@@ -19,12 +19,13 @@ npm run preview  # 预览构建结果
 
 | 页面 | 地址 | 作用 |
 |------|------|------|
-| 首页 | `/` | 简介 + 入口 + 精选作品 + 最近喜欢 |
-| 小程序 | `/miniapps` | 展示小程序作品 |
-| 财务分析 | `/finance` | 展示财务分析程序 |
+| 首页 | `/` | 简介 + 分类入口 + 精选作品 + 最近喜欢 |
+| 作品 | `/works` | 全部作品，顶部按分类筛选（网页 / 小程序 / 表情包 / 财务分析…） |
 | 作品详情 | `/works/xxx` | 每个作品的完整介绍 |
 | 喜欢的东西 | `/likes` | 个人兴趣收藏 |
 | 关于 | `/about` | 自我介绍与联系方式 |
+
+旧地址 `/miniapps`、`/finance` 保留为自动跳转，分别跳到 `/works?cat=miniapp`、`/works?cat=finance`。
 
 ## 怎么加一个新作品
 
@@ -34,7 +35,7 @@ npm run preview  # 预览构建结果
 ---
 title: 作品名称
 description: 一句话简介
-category: miniapp        # miniapp 或 finance
+category: miniapp        # web / miniapp / sticker / finance / other
 year: 2026
 tags: [标签1, 标签2]
 accent: "#4f46e5"        # 卡片主题色，必须加引号
@@ -57,7 +58,22 @@ repo: https://...        # 可选，源码链接
 学到了什么。
 ```
 
-保存后刷新页面即可。category 决定它出现在"小程序"还是"财务分析"页面。
+保存后刷新页面即可。category 决定作品在 `/works` 页的哪个筛选分类下，也决定卡片图标和封面样式。
+
+### 加一个新分类（需要改代码，一次性的）
+
+分类集中在 `src/data/categories.ts`，新增一项即可——导航入口、首页分类卡、作品页筛选按钮、卡片图标都会自动生成：
+
+```ts
+{ id: 'video', label: '视频', icon: 'sparkle', cover: 'other', intro: '偶尔剪点小视频。' }
+```
+
+- `id`：英文短横线，要写进作品的 `category` 字段
+- `icon`：`src/components/Icon.astro` 里的图标名
+- `cover`：`web / phone / sticker / chart / other` 之一，决定卡片封面插画
+- `intro`：首页分类卡的说明文字
+
+**改完 `categories.ts` 后，还要同步改 `public/admin/config.yml` 里 `category` 字段的 `options`**，加一行 `{ label: 视频, value: video }`，这样后台下拉框才能选到新分类。两处都改完提交推送，EdgeOne 自动部署后生效。
 
 ## 怎么加一条"喜欢的东西"
 
@@ -106,7 +122,7 @@ order: 5
 | 栏目 | 内容 | 对应文件 |
 |---|---|---|
 | 站点设置 | 名字、身份、简介、邮箱、GitHub、微信 | `src/data/site.json` |
-| 作品 | 小程序 + 财务分析作品（含分类、标签、正文） | `src/content/projects/*.md` |
+| 作品 | 所有作品（分类可选网页 / 小程序 / 表情包 / 财务分析 / 其他） | `src/content/projects/*.md` |
 | 喜欢的东西 | 收藏条目 | `src/content/likes/*.md` |
 
 改完点 **Publish**，会自动提交到 Git → EdgeOne 自动重新部署 → 几分钟后线上更新。

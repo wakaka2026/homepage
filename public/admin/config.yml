@@ -32,7 +32,7 @@ collections:
           - { label: 微信号, name: wechat, widget: string, required: false }
           - { label: 头像(建议方形图片), name: avatar, widget: image, required: false }
 
-  # 作品（小程序 + 财务分析）
+  # 作品（分类选项需与 src/data/categories.ts 保持一致）
   - name: projects
     label: 作品
     label_singular: 作品
@@ -46,8 +46,11 @@ collections:
         name: category
         widget: select
         options:
+          - { label: 网页, value: web }
           - { label: 小程序, value: miniapp }
+          - { label: 微信表情包, value: sticker }
           - { label: 财务分析, value: finance }
+          - { label: 其他尝试, value: other }
       - { label: 年份, name: year, widget: number, value_type: int, min: 2000, max: 2100, required: false }
       - { label: 标签, name: tags, widget: list, required: false }
       - { label: "主题色(十六进制，如 #4f46e5)", name: accent, widget: string, default: "#4f46e5" }

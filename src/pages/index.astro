@@ -5,6 +5,7 @@ import ProjectCard from '../components/ProjectCard.astro';
 import LikeCard from '../components/LikeCard.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../data/site';
+import { categories, getCategory } from '../data/categories';
 
 const projects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order
@@ -12,13 +13,18 @@ const projects = (await getCollection('projects')).sort(
 const likes = (await getCollection('likes')).sort((a, b) => a.data.order - b.data.order);
 const featured = projects.filter((p) => p.data.featured).slice(0, 3);
 const featuredWorks = featured.length ? featured : projects.slice(0, 3);
-const miniCount = projects.filter((p) => p.data.category === 'miniapp').length;
-const financeCount = projects.filter((p) => p.data.category === 'finance').length;
+const activeCategories = categories.filter((c) => c.id !== 'other');
 
 const paths = [
-  { num: '01', href: '/miniapps', icon: 'phone', title: '小程序与网站', desc: '从需求到上线，把小工具做成别人真的能用的东西。', more: '查看作品' },
-  { num: '02', href: '/finance', icon: 'chart', title: '财务分析程序', desc: '把数据、规则和计算写成程序，让分析更清楚也更省时间。', more: '查看作品' },
-  { num: '03', href: '/likes', icon: 'heart', title: '喜欢的东西', desc: '工作之外，一些让我觉得有意思的收藏和念头。', more: '去看看' },
+  ...activeCategories.map((c, i) => ({
+    num: String(i + 1).padStart(2, '0'),
+    href: `/works?cat=${c.id}`,
+    icon: c.icon,
+    title: c.label,
+    desc: c.intro,
+    more: '查看作品',
+  })),
+  { num: String(activeCategories.length + 1).padStart(2, '0'), href: '/likes', icon: 'heart', title: '喜欢的东西', desc: '工作之外，一些让我觉得有意思的收藏和念头。', more: '去看看' },
 ];
 ---
 
@@ -32,8 +38,8 @@ const paths = [
         <h1 data-reveal style="--reveal-delay:60ms">把想法，<br /><span class="accent-text">做成能用的东西。</span></h1>
         <p class="lead" data-reveal style="--reveal-delay:120ms">{site.intro}</p>
         <div class="hero-actions" data-reveal style="--reveal-delay:180ms">
-          <a class="btn" href="/miniapps">看小程序作品 <Icon name="arrow" size={16} /></a>
-          <a class="btn btn-ghost" href="/finance">看财务分析 <Icon name="arrow-up-right" size={15} /></a>
+          <a class="btn" href="/works">看全部作品 <Icon name="arrow" size={16} /></a>
+          <a class="btn btn-ghost" href="/works?cat=finance">看财务分析 <Icon name="arrow-up-right" size={15} /></a>
         </div>
       </div>
 
@@ -41,17 +47,17 @@ const paths = [
         <div class="hero-featured" data-reveal style="--reveal-delay:120ms">
           <div class="featured-head">
             <span class="featured-label"><Icon name="sparkle" size={14} />精选作品</span>
-            <a href="/miniapps" class="featured-all">全部 <Icon name="arrow-up-right" size={13} /></a>
+            <a href="/works" class="featured-all">全部 <Icon name="arrow-up-right" size={13} /></a>
           </div>
           <div class="featured-list">
             {featuredWorks.slice(0, 3).map((entry, i) => (
               <a class="featured-item" href={`/works/${entry.id}`} style={`--item-delay:${i * 70}ms`}>
                 <span class="featured-icon" style={`--item-accent:${entry.data.accent}`}>
-                  <Icon name={entry.data.category === 'miniapp' ? 'phone' : 'chart'} size={18} />
+                  <Icon name={getCategory(entry.data.category).icon} size={18} />
                 </span>
                 <span class="featured-text">
                   <strong>{entry.data.title}</strong>
-                  <small>{entry.data.category === 'miniapp' ? '小程序' : '财务分析'} · {entry.data.year ?? ''}</small>
+                  <small>{getCategory(entry.data.category).label} · {entry.data.year ?? ''}</small>
                 </span>
                 <span class="featured-arrow"><Icon name="arrow-up-right" size={15} /></span>
               </a>
@@ -64,8 +70,8 @@ const paths = [
 
     <div class="wrap">
       <div class="counts" data-reveal style="--reveal-delay:220ms">
-        <div><strong>{miniCount}</strong><span>小程序作品</span></div>
-        <div><strong>{financeCount}</strong><span>财务分析程序</span></div>
+        <div><strong>{projects.length}</strong><span>件作品</span></div>
+        <div><strong>{activeCategories.length}</strong><span>个作品分类</span></div>
         <div><strong>{likes.length}</strong><span>喜欢的东西</span></div>
         <div class="counts-note"><Icon name="sparkle" size={15} />持续更新中</div>
       </div>

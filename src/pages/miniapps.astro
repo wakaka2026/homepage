@@ -1,34 +1,15 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import Icon from '../components/Icon.astro';
-
-const works = (await getCollection('projects'))
-  .filter((p) => p.data.category === 'miniapp')
-  .sort((a, b) => a.data.order - b.data.order);
+// 旧链接保留：跳转到统一作品页并自动选中小程序分类。
 ---
-
-<BaseLayout title="小程序与网站 · 个人作品集" description="从需求梳理到上线，把小工具做成别人真的能用的东西。">
-  <section class="section wrap">
-    <p class="eyebrow page-eyebrow" data-reveal><Icon name="phone" size={14} />01 / 作品</p>
-    <h1 data-reveal style="--reveal-delay:60ms">小程序与网站</h1>
-    <p class="intro" data-reveal style="--reveal-delay:120ms">从需求梳理、开发到上线，把一个个小工具做成别人真的能用的东西。每个作品点进去可以看到背景、我做了什么和最后的结果。</p>
-
-    <div class="section-head" style="margin-top:56px" data-reveal>
-      <h2>全部作品 <span class="count">{works.length}</span></h2>
-      <span class="hint"><Icon name="arrow-up-right" size={14} />点击查看详情</span>
-    </div>
-    <div class="grid">
-      {works.map((entry) => <ProjectCard entry={entry} />)}
-    </div>
-  </section>
-</BaseLayout>
-
-<style>
-  .page-eyebrow { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); }
-  h1 { margin: 16px 0 18px; }
-  .intro { color: var(--muted); max-width: 680px; }
-  .count { font-family: var(--mono); font-size: 0.8em; color: var(--faint); font-weight: 400; }
-  .hint { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--faint); }
-</style>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="refresh" content="0;url=/works?cat=miniapp" />
+  <link rel="canonical" href="/works?cat=miniapp" />
+  <title>小程序作品 · 个人作品集</title>
+</head>
+<body>
+  <p>页面已迁移，正在跳转到 <a href="/works?cat=miniapp">小程序作品</a>……</p>
+</body>
+</html>

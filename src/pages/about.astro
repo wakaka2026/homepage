@@ -2,6 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../data/site';
+import { categories } from '../data/categories';
+const doing = categories.filter((c) => c.id !== 'other').map((c) => c.label).join(' / ');
 ---
 
 <BaseLayout title="关于 · 个人作品集">
@@ -12,7 +14,7 @@ import { site } from '../data/site';
       <div class="prose" data-reveal style="--reveal-delay:120ms">
         <p>{site.intro}</p>
         <p>这个网站是我慢慢积累作品的地方。每做完一个东西，我会把背景、思路和结果写下来，既方便别人了解，也方便自己回头看。</p>
-        <p>如果你有小程序、网站或者数据分析方面的想法，欢迎联系我聊聊。</p>
+        <p>如果你有网站、小程序、表情包或者数据分析方面的想法，欢迎联系我聊聊。</p>
         <div class="contact">
           <a class="btn" href={`mailto:${site.email}`}><Icon name="mail" size={16} />发邮件给我</a>
           {site.github && <a class="btn btn-ghost" href={site.github} target="_blank" rel="noopener noreferrer"><Icon name="github" size={16} />GitHub <Icon name="arrow-up-right" size={14} /></a>}
@@ -21,7 +23,7 @@ import { site } from '../data/site';
       <aside class="facts" data-reveal style="--reveal-delay:180ms">
         <div><span class="k"><Icon name="mail" size={13} />邮箱</span><span class="v">{site.email}</span></div>
         {site.wechat && <div><span class="k">微信</span><span class="v">{site.wechat}</span></div>}
-        <div><span class="k"><Icon name="code" size={13} />在做</span><span class="v">网站 / 小程序 / 财务分析工具</span></div>
+        <div><span class="k"><Icon name="code" size={13} />在做</span><span class="v">{doing}</span></div>
         <div><span class="k"><Icon name="sparkle" size={13} />这里</span><span class="v">持续更新中</span></div>
       </aside>
     </div>

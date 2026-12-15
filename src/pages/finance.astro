@@ -1,34 +1,15 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import Icon from '../components/Icon.astro';
-
-const works = (await getCollection('projects'))
-  .filter((p) => p.data.category === 'finance')
-  .sort((a, b) => a.data.order - b.data.order);
+// 旧链接保留：跳转到统一作品页并自动选中财务分析分类。
 ---
-
-<BaseLayout title="财务分析程序 · 个人作品集" description="把数据、规则与计算写成程序：报表处理、指标计算、可视化看板。">
-  <section class="section wrap">
-    <p class="eyebrow page-eyebrow" data-reveal><Icon name="chart" size={14} />02 / 作品</p>
-    <h1 data-reveal style="--reveal-delay:60ms">财务分析程序</h1>
-    <p class="intro" data-reveal style="--reveal-delay:120ms">把数据、规则与计算写成程序：报表处理、指标计算、可视化看板。让分析过程更清楚，也更省时间。</p>
-
-    <div class="section-head" style="margin-top:56px" data-reveal>
-      <h2>全部程序 <span class="count">{works.length}</span></h2>
-      <span class="hint"><Icon name="arrow-up-right" size={14} />点击查看详情</span>
-    </div>
-    <div class="grid">
-      {works.map((entry) => <ProjectCard entry={entry} />)}
-    </div>
-  </section>
-</BaseLayout>
-
-<style>
-  .page-eyebrow { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); }
-  h1 { margin: 16px 0 18px; }
-  .intro { color: var(--muted); max-width: 680px; }
-  .count { font-family: var(--mono); font-size: 0.8em; color: var(--faint); font-weight: 400; }
-  .hint { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--faint); }
-</style>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="refresh" content="0;url=/works?cat=finance" />
+  <link rel="canonical" href="/works?cat=finance" />
+  <title>财务分析程序 · 个人作品集</title>
+</head>
+<body>
+  <p>页面已迁移，正在跳转到 <a href="/works?cat=finance">财务分析作品</a>……</p>
+</body>
+</html>

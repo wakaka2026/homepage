@@ -1,0 +1,116 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Icon from '../../components/Icon.astro';
+import { categories } from '../../data/categories';
+
+const works = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const counts = Object.fromEntries(
+  categories.map((c) => [c.id, works.filter((w) => w.data.category === c.id).length])
+);
+---
+
+<BaseLayout title="作品 · 个人作品集" description="网页、小程序、微信表情包、财务分析程序——所有作品按类型在这里集中查看。">
+  <section class="section wrap">
+    <p class="eyebrow page-eyebrow" data-reveal><Icon name="layers" size={14} />作品 / 按类型查看</p>
+    <h1 data-reveal style="--reveal-delay:60ms">做过的东西</h1>
+    <p class="intro" data-reveal style="--reveal-delay:120ms">网页、小程序、微信表情包、财务分析程序……按类型看看，每个作品点进去都有背景、过程和结果。</p>
+
+    <div class="filters" role="group" aria-label="按类型筛选作品" data-reveal>
+      <button type="button" class="chip active" data-filter="all" aria-pressed="true">
+        全部 <span class="chip-count">{works.length}</span>
+      </button>
+      {categories.map((c) => (
+        <button type="button" class="chip" data-filter={c.id} aria-pressed="false">
+          <Icon name={c.icon} size={14} />{c.label} <span class="chip-count">{counts[c.id]}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="grid" data-works>
+      {works.map((entry) => <ProjectCard entry={entry} />)}
+    </div>
+
+    <div class="empty-state" data-empty hidden>
+      <Icon name="sparkle" size={22} />
+      <p>这个分类还没有作品。</p>
+      <span>在 <code>/admin</code> 后台新建作品时，把分类选成对应类型即可。</span>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('.chip[data-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-work-card]');
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+
+  function apply(filter: string) {
+    let shown = 0;
+    cards.forEach((card) => {
+      const match = filter === 'all' || card.dataset.category === filter;
+      card.hidden = !match;
+      if (match) {
+        card.classList.add('is-visible');
+        shown++;
+      }
+    });
+    chips.forEach((chip) => {
+      const active = chip.dataset.filter === filter;
+      chip.classList.toggle('active', active);
+      chip.setAttribute('aria-pressed', String(active));
+    });
+    if (empty) empty.hidden = shown > 0;
+    const url = new URL(window.location.href);
+    if (filter === 'all') url.searchParams.delete('cat');
+    else url.searchParams.set('cat', filter);
+    history.replaceState(null, '', url);
+  }
+
+  chips.forEach((chip) => chip.addEventListener('click', () => apply(chip.dataset.filter ?? 'all')));
+  const initial = new URLSearchParams(window.location.search).get('cat');
+  if (initial && Array.from(chips).some((c) => c.dataset.filter === initial)) apply(initial);
+</script>
+
+<style>
+  .page-eyebrow { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); }
+  h1 { margin: 16px 0 18px; }
+  .intro { color: var(--muted); max-width: 680px; }
+
+  .filters {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin: 36px 0 34px; padding-bottom: 26px;
+    border-bottom: 1px solid var(--line);
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: var(--r-pill);
+    border: 1px solid var(--line); background: var(--card);
+    color: var(--muted); font-size: 13px; cursor: pointer;
+    font-family: inherit;
+    transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  }
+  .chip:hover { color: var(--ink); border-color: var(--accent); }
+  .chip.active { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+  .chip-count {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--faint);
+  }
+  .chip.active .chip-count { color: var(--on-accent); opacity: 0.75; }
+
+  :global([data-work-card][hidden]) { display: none !important; }
+
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 72px 24px; text-align: center;
+    border: 1px dashed var(--line-strong); border-radius: var(--r-lg);
+    color: var(--muted);
+  }
+  .empty-state svg { color: var(--accent); }
+  .empty-state p { font-size: 16px; color: var(--ink); }
+  .empty-state span { font-size: 13px; }
+  .empty-state code { font-family: var(--mono); color: var(--accent); }
+  .empty-state[hidden] { display: none; }
+</style>
