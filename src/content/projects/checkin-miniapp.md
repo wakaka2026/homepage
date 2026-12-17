@@ -1,6 +1,6 @@
 ---
-title: 单词打卡小程序
-description: 每天打卡记单词，用连续天数形成习惯，带简单的复习提醒。
+title: 南极图谱
+description: 可以一屏讲完某国在南极有几个站、靠哪个港口补给、用什么车进去
 category: web
 year: 2026
 tags:
