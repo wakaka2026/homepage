@@ -4,13 +4,12 @@ description: 可以一屏讲完某国在南极有几个站、靠哪个港口补�
 category: web
 year: 2026
 tags:
-  - 微信小程序
-  - 用户习惯
+  - 网页
   - 本地存储
 accent: '#0f766e'
 demo: https://lcnlow8xzrpo.doubao.link/app/app_17m4qqz4s6u
 repo: ''
-featured: false
+featured: true
 order: 2
 ---
 
